@@ -19,6 +19,12 @@ export type FrameCb = (ctx: FrameCtx) => void;
 // Animation runs imperatively through refs + subscribers so we never re-render React at 60fps.
 export function useSimulation(model: Model) {
   const [params, setParams] = useState<Vars>(() => initParams(model));
+  // a new model's first render must not see the old model's params (the reset effect below runs after it)
+  const [paramsFor, setParamsFor] = useState(model);
+  if (paramsFor !== model) {
+    setParamsFor(model);
+    setParams(initParams(model));
+  }
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(6);
   const [stopTime, setStopTime] = useState(0); // 0 = run continuously
